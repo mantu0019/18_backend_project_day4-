@@ -13,28 +13,28 @@ async function createPostController(req,res){
 
  console.log(req.body,req.file);
 
-const token = req.cookies.jwt_token;
+// const token = req.cookies.jwt_token;
 
-if(!token){
-    return res.status(401).json({
-        message:"token not provided unauthrized access",
+// if(!token){
+//     return res.status(401).json({
+//         message:"token not provided unauthrized access",
 
-    })
-}
+//     })
+// }
 
 
-let decoded = null
+// let decoded = null
 
-try{
-  decoded = jwt.verify(token,process.env.JWT_SECRET)
+// try{
+//   decoded = jwt.verify(token,process.env.JWT_SECRET)
    
-}catch (err){
-return res.status(401).json({
-    message:"user not found"
-})
-}
+// }catch (err){
+// return res.status(401).json({
+//     message:"user not found"
+// })
+// }
 
-console.log(decoded)
+// console.log(decoded)
 
 const file = await imagekit.files.upload({
     file: await toFile(Buffer.from(req.file.buffer),"file"),
@@ -46,7 +46,7 @@ const file = await imagekit.files.upload({
 const post  = await postModel.create({
     caption:req.body.caption,
     imgUrl:file.url,
-    user:decoded.id
+    user:req.user.id
 })
 
 res.status(201).json({
@@ -60,27 +60,27 @@ res.status(201).json({
 
 async function getPostController(req,res){
 
-const token = req.cookies.jwt_token;
+// const token = req.cookies.jwt_token;
 
 
-if(!token){
-    return res.status(401).json({
-        message:"unauthrized Access"
-    })
-}
+// if(!token){
+//     return res.status(401).json({
+//         message:"unauthrized Access"
+//     })
+// }
 
-let decoded =null;
+// let decoded =null;
 
 
-try{
-    decoded = jwt.verify(token,process.env.JWT_SECRET)
-}catch(err){
-    res.status(401).json({
-        message:"invalid token"
-    })
-}
+// try{
+//     decoded = jwt.verify(token,process.env.JWT_SECRET)
+// }catch(err){
+//     res.status(401).json({
+//         message:"invalid token"
+//     })
+// }
 
-const userId = decoded.id;
+const userId = req.user.id;
 
 const post  = await postModel.find({
     user:userId
@@ -101,33 +101,33 @@ res.status(200).json({
 
 async function getPostDetailController(req,res){
 
-const token = req.cookies.jwt_token;
+// const token = req.cookies.jwt_token;
 
-if(!token){
-   return res.status(401).json({
-         message:"unauthrized access"
-    })
-}
-
-
-let decoded = null
-try{
-    decoded = jwt.verify(token,process.env.JWT_SECRET)
-}catch(err){
+// if(!token){
+//    return res.status(401).json({
+//          message:"unauthrized access"
+//     })
+// }
 
 
-    return res.status(401).json({
-        message:"invalid token"
-    })
-}
+// let decoded = null
+// try{
+//     decoded = jwt.verify(token,process.env.JWT_SECRET)
+// }catch(err){
 
 
-const userId = decoded.id;
+//     return res.status(401).json({
+//         message:"invalid token"
+//     })
+// }
+
+
+const userId = req.user.id;
 
 const postId= req.params.postId;
 
 const post = await postModel.findById(postId);
-console.log(post)
+ 
 
  if(!post){
     return res.status(404).json({
